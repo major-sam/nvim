@@ -1,35 +1,46 @@
 local wk = require("which-key")
-local neogit = require("neogit")
+
 wk.add({
-	{ "<leader>g", icon = "", group = "Git & Diff" }, -- git
+	{ "<leader>g", icon = "", group = "Git & Diff" },
 	{
 		"<F5>",
 		function()
-			neogit.cli.add.args("-A").call()
-			neogit.open({ "commit" })
+			vim.cmd.Git("add -A")
+			vim.cmd.Git("commit")
 		end,
-		desc = "Neogit: Stage All & Commit",
+		desc = "Git: Stage All & Commit",
 	},
+	{ "<F6>", "<cmd>Git push<cr>", desc = "Git: Push" },
 	{
-		"<F6>",
-		function()
-			neogit.open({ "push" })
-		end,
-		desc = "Neogit: Push",
-	},
-	{
-		-- TODO: redo
 		"<C-F6>",
 		function()
-			local neogit = require("neogit")
-			-- Добавляем все изменения
-			neogit.cli.add.args("-A").call()
-			-- Делаем тихий amend
-			neogit.cli.commit.args("--amend", "--no-edit").call()
-			-- Делаем принудительный push с защитой lease
-			neogit.cli.push.args("--force-with-lease").call()
+			vim.cmd.Git("add -A")
+			vim.cmd.Git("commit --amend --no-edit")
+			vim.cmd.Git("push --force-with-lease")
 		end,
-		desc = "Neogit: Amend & Force Push",
+		desc = "Git: Amend & Force Push",
+	},
+	{ "<leader>gg", "<cmd>Git<cr>", desc = "Fugitive Status" },
+	{
+		"<leader>gG",
+		function()
+			require("gitgraph").draw({}, { all = true, max_count = 5000 })
+		end,
+		desc = "GitGraph - Draw",
+	},
+	{
+		"<leader>gs",
+		function()
+			Snacks.picker.git_status()
+		end,
+		desc = "Git Status (Snacks)",
+	},
+	{
+		"<leader>gS",
+		function()
+			Snacks.picker.git_stash()
+		end,
+		desc = "Git Stash",
 	},
 	{
 		"<leader>gb",
@@ -60,28 +71,6 @@ wk.add({
 		end,
 		desc = "Git Log Line",
 	},
-	{ "<leader>gg", "<cmd>Neogit<cr>", desc = "NeoGit" },
-	{
-		"<leader>gG",
-		function()
-			require("gitgraph").draw({}, { all = true, max_count = 5000 })
-		end,
-		desc = "GitGraph - Draw",
-	},
-	{
-		"<leader>gs",
-		function()
-			Snacks.picker.git_status()
-		end,
-		desc = "Git Status",
-	},
-	{
-		"<leader>gS",
-		function()
-			Snacks.picker.git_stash()
-		end,
-		desc = "Git Stash",
-	},
 	{
 		"<leader>gd",
 		function()
@@ -95,7 +84,7 @@ wk.add({
 			Snacks.picker.git_log_file()
 		end,
 		desc = "Git Log File",
-	}, -- gh
+	}, -- GitHub (Snacks)
 	{
 		"<leader>gi",
 		function()
@@ -123,28 +112,17 @@ wk.add({
 			Snacks.picker.gh_pr({ state = "all" })
 		end,
 		desc = "GitHub Pull Requests (all)",
-	},
-	{ "<leader>gdo", "<Cmd>DiffviewOpen<CR>", desc = "Open Diffview" },
+	}, -- Diffview
+	{ "<leader>gdo", "<Cmd>DiffviewOpen<CR>", desc = "Open Diffview (Conflicts)" },
 	{ "<leader>gdc", "<Cmd>DiffviewClose<CR>", desc = "Close Diffview" },
 	{
 		"<leader>gdf",
-		"<Cmd>DiffviewFileHistory<CR>",
-		desc = "Open Diffview history",
+		"<Cmd>DiffviewFileHistory %<CR>",
+		desc = "Diffview Current File History",
 	},
-	{ "<leader>gdt", "<Cmd>DiffviewToggleFiles<CR>", desc = "Open Toggle" },
+	{
+		"<leader>gdt",
+		"<Cmd>DiffviewToggleFiles<CR>",
+		desc = "Diffview Toggle Files",
+	},
 })
-vim.keymap.set("n", "<leader>gs", vim.cmd.Git)
-
-vim.keymap.set("n", "<F5>", function()
-	vim.cmd.Git("stage *")
-	vim.cmd.Git("commit")
-end)
-
-vim.keymap.set("n", "<F6>", function()
-	vim.cmd.Git("push --no-force-with-lease")
-end)
-vim.keymap.set("n", "<C-F6>", function()
-	vim.cmd.Git("stage *")
-	vim.cmd.Git("commit --amend --no-edit")
-	vim.cmd.Git("push --force-with-lease")
-end)
